@@ -6,10 +6,12 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Color;
+import android.graphics.PixelFormat;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.media.tv.TvContract;
+import android.media.tv.TvInputManager;
 import android.media.tv.TvView;
 import android.net.Uri;
 import android.os.Bundle;
@@ -18,6 +20,7 @@ import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.ImageView;
@@ -61,9 +64,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getWindow().setFormat(PixelFormat.TRANSPARENT);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackgroundColor(Color.TRANSPARENT);
 
         tvView = new TvView(this);
         tvView.setCallback(new TvView.TvInputCallback() {
@@ -75,6 +80,13 @@ public class MainActivity extends Activity {
             @Override
             public void onDisconnected(String inputId) {
                 runOnUiThread(() -> showMenu("HDMI 1 отключён"));
+            }
+
+            @Override
+            public void onVideoUnavailable(String inputId, int reason) {
+                if (reason == TvInputManager.VIDEO_UNAVAILABLE_REASON_WEAK_SIGNAL) {
+                    runOnUiThread(() -> showMenu("Нет сигнала на HDMI 1 (приставка спит?)"));
+                }
             }
 
             @Override
